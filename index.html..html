@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racing Challenge | Leaderboard</title>
+<style>
+:root{--bg:#090b0f;--panel:#131820;--panel2:#1a222d;--line:#293442;--red:#ed2939;--gold:#f3c64e;--muted:#9aa7b5;--white:#f4f6f8;--green:#57d39a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#3b1119 0,transparent 38%),var(--bg);color:var(--white);font:15px/1.45 Inter,system-ui,Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:#0b0e13eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}.top{height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:950;letter-spacing:1.5px;font-size:19px}.brand b{color:var(--red)}.tag{color:var(--muted);font-size:11px;letter-spacing:2px}
+nav{display:flex;gap:8px}.btn,button{border:1px solid var(--line);background:var(--panel2);color:var(--white);padding:10px 14px;border-radius:9px;font-weight:750;cursor:pointer}.btn.active,button.primary{background:var(--red);border-color:var(--red)}button:hover,.btn:hover{filter:brightness(1.13)}
+main{padding:30px 0 70px}.hero{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}.eyebrow{color:var(--red);font-weight:900;letter-spacing:2.4px;font-size:11px}.hero h1{font-size:clamp(34px,6vw,62px);line-height:.98;margin:9px 0 12px;font-weight:1000;letter-spacing:-2px}.hero p{color:var(--muted);margin:0;max-width:570px}.hero-mark{font-size:74px;filter:drop-shadow(0 0 20px #ed293955)}
+.tabs{display:flex;gap:8px;margin:20px 0}.tabs button{flex:1}.grid{display:grid;grid-template-columns:1.5fr .8fr;gap:18px}.card{background:linear-gradient(145deg,#171e28,#10151c);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 35px #0003}.card h2{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}select,input{background:#0c1118;border:1px solid var(--line);color:var(--white);padding:11px 12px;border-radius:8px;min-width:0}input[type=text],input[type=date],input[type=url],input[type=number]{width:100%}.table{width:100%;border-collapse:collapse}.table th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:1px;padding:10px 8px;border-bottom:1px solid var(--line)}.table td{padding:12px 8px;border-bottom:1px solid #252f3a}.rank{font-weight:950;color:var(--gold);width:38px}.pilot{display:flex;align-items:center;gap:10px;font-weight:800}.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#293442;border:1px solid #44515f;display:grid;place-items:center;font-size:18px}.time{font-variant-numeric:tabular-nums;font-weight:900;white-space:nowrap}.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pod{background:#0d1219;border:1px solid var(--line);border-radius:12px;text-align:center;padding:13px 6px}.pod .medal{font-size:24px}.pod strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod small{color:var(--muted)}
+.stat{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0}.stat:last-child{border:0}.stat span{color:var(--muted)}.stat strong{font-variant-numeric:tabular-nums}
+.admin{display:none}.admin.show{display:block}.public.hide{display:none}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:750}.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.preview{width:70px;height:70px;border-radius:12px;object-fit:cover;background:#26313e;display:grid;place-items:center}.note{font-size:12px;color:var(--muted);margin-top:12px}.qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.qrbox img{width:190px;height:190px;background:white;padding:8px;border-radius:10px}.empty{text-align:center;color:var(--muted);padding:28px}.danger{border-color:#76323a;color:#ff9da5}.success{color:var(--green)}footer{color:var(--muted);text-align:center;padding:25px;font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero-mark{display:none}.hero{align-items:start}.top{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 0}.brand{font-size:16px}.formgrid{grid-template-columns:1fr}.table th:nth-child(4),.table td:nth-child(4){display:none}.card{padding:15px}.wrap{padding:0 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">RACING <b>CHALLENGE</b></div><div class="tag">BE THE FASTEST.</div></div><nav><button id="publicBtn" class="active" onclick="showView('public')">Clasificación</button><button id="adminBtn" onclick="showView('admin')">Administración</button></nav></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">SIM RACING • LIVE TIMING</div><h1>THE <span style="color:var(--red)">LEADERBOARD</span></h1><p>Compite contra el cronómetro. Consulta los mejores pilotos del día y los récords históricos.</p></div><div class="hero-mark">🏁</div></section>
+<section id="public" class="public">
+<div class="tabs"><button id="dailyTab" class="primary" onclick="setBoard('daily')">CAMPEONATO DEL DÍA</button><button id="allTab" onclick="setBoard('all')">HALL OF FAME</button></div>
+<div class="grid"><div class="card"><h2 id="boardTitle">Clasificación de hoy</h2><p class="sub" id="boardSub">Los mejores tiempos de la jornada</p><div class="filters"><select id="trackFilter" onchange="render()"><option value="">Todos los circuitos</option></select><input id="dateFilter" type="date" onchange="render()" style="max-width:165px"></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>POS.</th><th>PILOTO</th><th>CIRCUITO</th><th>FECHA</th><th>MEJOR VUELTA</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden>Aún no hay resultados. ¡Sé el primero en marcar un tiempo!</div><div class="podium" id="podium"></div></div>
+<aside class="card"><h2>RACE STATS</h2><p class="sub">Resumen de la competición</p><div class="stat"><span>Pilotos registrados</span><strong id="pilotCount">0</strong></div><div class="stat"><span>Resultados guardados</span><strong id="resultCount">0</strong></div><div class="stat"><span>Circuito destacado</span><strong id="topTrack">—</strong></div><div class="stat"><span>Récord absoluto</span><strong id="bestTime">—</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="qrbox"><h2>CONSULTA EL RANKING</h2><p class="sub">Escanea para abrir esta página en tu móvil.</p><img id="qr" alt="Código QR de esta página"><small id="qrLabel" class="sub"></small><button onclick="downloadQR()">Descargar QR</button></div></aside></div>
+</section>
+
+<section id="loginPanel" class="card" style="display:none;max-width:520px;margin:0 auto 18px">
+  <h2>Acceso de administrador</h2>
+  <p class="sub">Inicia sesión para gestionar pilotos y resultados.</p>
+  <form id="loginForm">
+    <div class="field"><label>Correo electrónico</label><input id="loginEmail" type="email" required autocomplete="username" value="gabrielfutbolaguilar@gmail.com"></div>
+    <div class="field" style="margin-top:10px"><label>Contraseña</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+    <div class="actions"><button class="primary" type="submit">Entrar</button></div>
+    <p id="loginMessage" class="note" role="status"></p>
+  </form>
+</section>
+<div id="adminSessionBar" style="display:none;margin-bottom:14px" class="card">
+  <span id="adminIdentity"></span>
+  <button style="float:right" type="button" onclick="logoutAdmin()">Cerrar sesión</button>
+</div>
+
+<section id="admin" class="admin">
+<div class="grid"><div class="card"><h2>Registrar resultado</h2><p class="sub">Añade un piloto y su mejor vuelta válida.</p><form id="resultForm"><div class="formgrid"><div class="field"><label>Nombre / apodo del piloto *</label><input id="name" type="text" required maxlength="32" placeholder="Ej. MAX_SPEED"></div><div class="field"><label>Circuito *</label><input id="track" type="text" required placeholder="Ej. Monza"></div><div class="field"><label>Mejor vuelta (MM:SS.mmm) *</label><input id="lap" type="text" required placeholder="1:24.352" pattern="[0-9]+:[0-5][0-9]\\.[0-9]{1,3}"></div><div class="field"><label>Fecha</label><input id="date" type="date" required></div><div class="field full"><label>Fotografía del piloto (opcional)</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="preview" alt="Vista previa" style="display:none"></div></div><div class="actions"><button class="primary" type="submit">Guardar resultado</button><button type="button" onclick="clearForm()">Limpiar</button></div></form><p class="note">La foto se reduce para facilitar el almacenamiento. Pide permiso al piloto antes de publicar su imagen.</p></div>
+<div class="card"><h2>Gestión de datos</h2><p class="sub">Herramientas para mantener tu clasificación.</p><div class="field"><label>Dirección pública de la página (para el QR)</label><input id="pageUrl" type="url" placeholder="https://tu-pagina.com" onchange="updateQR()"></div><div class="actions"><button onclick="updateQR()">Actualizar QR</button><button onclick="exportData()">Exportar copia</button><button onclick="document.getElementById('importFile').click()">Importar copia</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Resultados guardados</h2><p class="sub">Puedes eliminar un registro incorrecto.</p><div id="adminResults"></div><p class="note">Los resultados se sincronizan con la base de datos online de Racing Challenge.</p></div></div>
+</section>
+</main><footer>RACING CHALLENGE • FAIR PLAY • FASTEST LAP WINS</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = "https://mwirzkemornvkgydvrmf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bRcNwEZao9VMsItPpfSFsA_18mOdW1v";
+const ADMIN_EMAIL = 'gabrielfutbolaguilar@gmail.com';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let board = 'daily';
+let photoFile = null;
+let photoPreviewUrl = '';
+let data = { results: [] };
+let currentUser = null;
+
+const today = () => {
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0,10);
+};
+document.getElementById('date').value = today();
+document.getElementById('dateFilter').value = today();
+
+function millis(s) {
+  const m = String(s || '').match(/^(\d+):([0-5]\d)\.(\d{1,3})$/);
+  return m ? ((+m[1]*60 + +m[2])*1000 + +(m[3]+'00').slice(0,3)) : Infinity;
+}
+function fmt(ms) {
+  if (!Number.isFinite(ms)) return '—';
+  const mm = Math.floor(ms/60000), ss = Math.floor(ms/1000)%60, mmm = ms%1000;
+  return `${mm}:${String(ss).padStart(2,'0')}.${String(mmm).padStart(3,'0')}`;
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function bestPerPilot(list) {
+  const map = new Map();
+  for (const r of list) {
+    const k = r.name.toLowerCase()+'|'+r.track.toLowerCase();
+    if (!map.has(k) || millis(r.lap) < millis(map.get(k).lap)) map.set(k,r);
+  }
+  return [...map.values()].sort((a,b)=>millis(a.lap)-millis(b.lap));
+}
+function showMessage(msg, isError=false) {
+  const el = document.getElementById('loginMessage');
+  if (el) { el.textContent = msg; el.style.color = isError ? '#ff9da5' : '#57d39a'; }
+}
+function showView(v) {
+  const isAdmin = v === 'admin';
+  document.getElementById('public').classList.toggle('hide', isAdmin);
+  document.getElementById('admin').classList.toggle('show', isAdmin && !!currentUser && currentUser.email === ADMIN_EMAIL);
+  document.getElementById('loginPanel').style.display = isAdmin && !currentUser ? 'block' : 'none';
+  document.getElementById('adminSessionBar').style.display = isAdmin && !!currentUser ? 'block' : 'none';
+  document.getElementById('publicBtn').classList.toggle('active', !isAdmin);
+  document.getElementById('adminBtn').classList.toggle('active', isAdmin);
+}
+window.showView = showView;
+window.setBoard = (v) => {
+  board = v;
+  document.getElementById('dailyTab').classList.toggle('primary',v==='daily');
+  document.getElementById('allTab').classList.toggle('primary',v==='all');
+  document.getElementById('boardTitle').textContent = v==='daily' ? 'Clasificación de hoy' : 'Hall of Fame';
+  document.getElementById('boardSub').textContent = v==='daily' ? 'Los mejores tiempos de la jornada' : 'Los mejores tiempos históricos por circuito';
+  render();
+};
+window.render = render;
+
+async function loadData() {
+  const { data: rows, error } = await supabase
+    .from('results')
+    .select('id, lap_time_ms, session_date, pilots(name, photo_url), tracks(name)')
+    .order('lap_time_ms', { ascending: true });
+  if (error) {
+    console.error(error);
+    document.getElementById('empty').hidden = false;
+    document.getElementById('empty').textContent = 'No se pudieron cargar los resultados. Recarga la página o revisa la configuración.';
+    return;
+  }
+  data.results = (rows || []).map(r => ({
+    id: r.id,
+    name: r.pilots?.name || 'Piloto',
+    photo: r.pilots?.photo_url || '',
+    track: r.tracks?.name || 'Circuito',
+    date: r.session_date,
+    lap: fmt(r.lap_time_ms)
+  }));
+  render();
+}
+function render() {
+  const tracks = [...new Set(data.results.map(r=>r.track))].sort();
+  const tf = document.getElementById('trackFilter'), old = tf.value;
+  tf.innerHTML = '<option value="">Todos los circuitos</option>' + tracks.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  tf.value = tracks.includes(old) ? old : '';
+  let list = data.results.filter(r=>!tf.value || r.track===tf.value);
+  if (board==='daily') list = list.filter(r=>r.date===document.getElementById('dateFilter').value);
+  list = bestPerPilot(list);
+  document.getElementById('rows').innerHTML = list.map((r,i)=>`<tr>
+    <td class="rank">${String(i+1).padStart(2,'0')}</td>
+    <td><div class="pilot">${r.photo ? `<img class="avatar" src="${esc(r.photo)}" alt="">` : '<div class="avatar">🏎️</div>'}<span>${esc(r.name)}</span></div></td>
+    <td>${esc(r.track)}</td><td>${esc(r.date)}</td><td class="time">${esc(r.lap)}</td></tr>`).join('');
+  document.getElementById('empty').hidden = list.length>0;
+  document.getElementById('podium').innerHTML = list.slice(0,3).map((r,i)=>`<div class="pod"><div class="medal">${['🥇','🥈','🥉'][i]}</div><strong>${esc(r.name)}</strong><small>${esc(r.lap)}</small></div>`).join('');
+  document.getElementById('pilotCount').textContent = new Set(data.results.map(r=>r.name.toLowerCase())).size;
+  document.getElementById('resultCount').textContent = data.results.length;
+  const all = bestPerPilot(data.results);
+  document.getElementById('bestTime').textContent = all[0]?.lap || '—';
+  document.getElementById('topTrack').textContent = all[0]?.track || '—';
+  const adminResults = document.getElementById('adminResults');
+  if (currentUser?.email === ADMIN_EMAIL) {
+    adminResults.innerHTML = data.results.slice().reverse().map(r=>`<div class="stat"><span>${esc(r.name)} · ${esc(r.track)} · ${esc(r.lap)}</span><button class="danger" onclick="removeResult('${r.id}')">Eliminar</button></div>`).join('') || '<p class="empty">Todavía no hay resultados.</p>';
+  }
+  updateQR();
+}
+window.removeResult = async (id) => {
+  if (!confirm('¿Eliminar este resultado?')) return;
+  const { error } = await supabase.from('results').delete().eq('id',id);
+  if (error) alert('No se pudo eliminar: '+error.message);
+  else await loadData();
+};
+window.logoutAdmin = async () => {
+  await supabase.auth.signOut();
+  currentUser = null;
+  showView('admin');
+};
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showMessage('Iniciando sesión…');
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const { data: result, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { showMessage('No se pudo iniciar sesión. Comprueba el correo, la contraseña y la confirmación del usuario.',true); return; }
+  if (result.user.email !== ADMIN_EMAIL) {
+    await supabase.auth.signOut();
+    showMessage('Esta cuenta no tiene acceso de administrador.',true);
+    return;
+  }
+  currentUser = result.user;
+  document.getElementById('adminIdentity').textContent = 'Sesión: '+currentUser.email;
+  showMessage('');
+  showView('admin');
+  await loadData();
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  currentUser = session?.user || null;
+  if (currentUser?.email === ADMIN_EMAIL) document.getElementById('adminIdentity').textContent = 'Sesión: '+currentUser.email;
+  if (!currentUser) document.getElementById('admin').classList.remove('show');
+});
+
+document.getElementById('photo').addEventListener('change', e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { alert('Selecciona una imagen.'); return; }
+  if (f.size > 6*1024*1024) { alert('La foto debe pesar menos de 6 MB.'); e.target.value=''; return; }
+  photoFile = f;
+  if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+  photoPreviewUrl = URL.createObjectURL(f);
+  const p = document.getElementById('photoPreview');
+  p.src = photoPreviewUrl; p.style.display='block';
+});
+document.getElementById('resultForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (currentUser?.email !== ADMIN_EMAIL) { alert('Inicia sesión como administrador.'); return; }
+  const name = document.getElementById('name').value.trim();
+  const track = document.getElementById('track').value.trim();
+  const lap = document.getElementById('lap').value.trim();
+  const date = document.getElementById('date').value;
+  const lapMs = millis(lap);
+  if (!Number.isFinite(lapMs)) { alert('Introduce el tiempo como 1:24.352'); return; }
+  const submit = e.submitter;
+  if (submit) { submit.disabled=true; submit.textContent='Guardando…'; }
+  try {
+    let photoUrl = null;
+    if (photoFile) {
+      const safeName = photoFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+      const path = `${crypto.randomUUID()}-${safeName}`;
+      const up = await supabase.storage.from('pilot-photos').upload(path,photoFile,{ upsert:false, contentType:photoFile.type });
+      if (up.error) throw up.error;
+      photoUrl = supabase.storage.from('pilot-photos').getPublicUrl(path).data.publicUrl;
+    }
+    let pilotQuery = await supabase.from('pilots').select('id, photo_url').eq('name',name).limit(1);
+    if (pilotQuery.error) throw pilotQuery.error;
+    let pilot = pilotQuery.data?.[0];
+    if (pilot) {
+      const upd = await supabase.from('pilots').update({ photo_url: photoUrl || pilot.photo_url }).eq('id',pilot.id);
+      if (upd.error) throw upd.error;
+    } else {
+      const ins = await supabase.from('pilots').insert({ name, photo_url: photoUrl }).select('id').single();
+      if (ins.error) throw ins.error;
+      pilot = { id: ins.data.id };
+    }
+    const tr = await supabase.from('tracks').upsert({ name:track },{ onConflict:'name', ignoreDuplicates:true }).select('id').maybeSingle();
+    if (tr.error) throw tr.error;
+    let trackRow = tr.data;
+    if (!trackRow) {
+      const findTrack = await supabase.from('tracks').select('id').eq('name',track).single();
+      if (findTrack.error) throw findTrack.error;
+      trackRow = findTrack.data;
+    }
+    const insResult = await supabase.from('results').insert({
+      pilot_id:pilot.id, track_id:trackRow.id, lap_time_ms:lapMs, session_date:date
+    });
+    if (insResult.error) throw insResult.error;
+    clearForm();
+    await loadData();
+    alert('¡Resultado guardado y publicado!');
+  } catch (err) {
+    console.error(err);
+    alert('No se pudo guardar: '+(err.message || 'Error desconocido'));
+  } finally {
+    if (submit) { submit.disabled=false; submit.textContent='Guardar resultado'; }
+  }
+});
+function clearForm() {
+  document.getElementById('resultForm').reset();
+  document.getElementById('date').value=today();
+  photoFile=null;
+  document.getElementById('photoPreview').style.display='none';
+  if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+  photoPreviewUrl='';
+}
+window.clearForm = clearForm;
+function updateQR() {
+  const u = document.getElementById('pageUrl').value.trim();
+  const q = document.getElementById('qr');
+  if (!u || !/^https?:\/\//i.test(u)) {
+    q.style.display='none';
+    document.getElementById('qrLabel').textContent='Añade la URL pública después de publicar la web.';
+    return;
+  }
+  q.style.display='block';
+  document.getElementById('qrLabel').textContent=u;
+  q.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(u);
+}
+window.updateQR = updateQR;
+window.downloadQR = () => {
+  const q=document.getElementById('qr');
+  if (!q.src || q.style.display==='none') { alert('Primero publica la web y añade su dirección.'); return; }
+  const a=document.createElement('a'); a.href=q.src; a.download='racing-challenge-qr.png'; a.target='_blank'; a.click();
+};
+window.exportData = () => alert('La copia de seguridad se añadirá en una próxima versión.');
+window.importData = () => alert('La importación se añadirá en una próxima versión.');
+
+document.getElementById('trackFilter').addEventListener('change',render);
+document.getElementById('dateFilter').addEventListener('change',render);
+showView('public');
+loadData();
+</script>
+
+</body></html>
